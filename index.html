@@ -1,0 +1,3041 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TriânguloLab — Classificação de Triângulos</title>
+    <meta
+      name="description"
+      content="Jogo educacional interativo em arquivo único HTML sobre classificação de triângulos quanto aos lados e quanto aos ângulos para estudantes do 7º e 8º ano."
+    />
+    <meta property="og:title" content="TriânguloLab — Classificação de Triângulos" />
+    <meta
+      property="og:description"
+      content="Jogo educacional interativo em arquivo único HTML sobre classificação de triângulos quanto aos lados e quanto aos ângulos para estudantes do 7º e 8º ano."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      /* =========================================================
+         TriânguloLab — Estilos Embutidos (Zero Dependências)
+         ========================================================= */
+      :root {
+        --bg-canvas: #f5f7fa;
+        --bg-surface: #ffffff;
+        --bg-subtle: #edf2f7;
+        --bg-board: #f8fafc;
+        --grid-minor: rgba(15, 23, 42, 0.055);
+        --grid-major: rgba(15, 23, 42, 0.11);
+        --border: #d5dde7;
+        --border-strong: #94a3b8;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+
+        --accent: #0284c7;
+        --accent-hover: #0369a1;
+        --accent-soft: rgba(2, 132, 199, 0.12);
+        --accent-text: #ffffff;
+
+        --ok: #047857;
+        --ok-bg: rgba(4, 120, 87, 0.1);
+        --ok-border: rgba(4, 120, 87, 0.45);
+
+        --err: #be123c;
+        --err-bg: rgba(190, 18, 60, 0.09);
+        --err-border: rgba(190, 18, 60, 0.45);
+
+        --warn: #b45309;
+        --warn-bg: rgba(180, 83, 9, 0.1);
+        --warn-border: rgba(180, 83, 9, 0.4);
+
+        --tri-stroke: #0369a1;
+        --tri-fill: rgba(2, 132, 199, 0.11);
+        --angle-acute: #0284c7;
+        --angle-right: #d97706;
+        --angle-obtuse: #e11d48;
+        --label-bg: rgba(255, 255, 255, 0.94);
+        --label-stroke: #cbd5e1;
+
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --radius-sm: 8px;
+        --shadow-surface: 0 1px 2px rgba(15, 23, 42, 0.05);
+        --font-sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, -apple-system, sans-serif;
+        --font-mono: 'SFMono-Regular', 'Cascadia Code', 'Consolas', ui-monospace, monospace;
+      }
+
+      html.dark {
+        --bg-canvas: #0b1120;
+        --bg-surface: #131c31;
+        --bg-subtle: #1a2640;
+        --bg-board: #0f172a;
+        --grid-minor: rgba(148, 163, 184, 0.075);
+        --grid-major: rgba(148, 163, 184, 0.15);
+        --border: #24324d;
+        --border-strong: #475569;
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+
+        --accent: #38bdf8;
+        --accent-hover: #7dd3fc;
+        --accent-soft: rgba(56, 189, 248, 0.15);
+        --accent-text: #082f49;
+
+        --ok: #34d399;
+        --ok-bg: rgba(16, 185, 129, 0.14);
+        --ok-border: rgba(52, 211, 153, 0.5);
+
+        --err: #fb7185;
+        --err-bg: rgba(244, 63, 94, 0.14);
+        --err-border: rgba(251, 113, 133, 0.5);
+
+        --warn: #fbbf24;
+        --warn-bg: rgba(245, 158, 11, 0.14);
+        --warn-border: rgba(251, 191, 36, 0.45);
+
+        --tri-stroke: #38bdf8;
+        --tri-fill: rgba(56, 189, 248, 0.13);
+        --angle-acute: #38bdf8;
+        --angle-right: #fbbf24;
+        --angle-obtuse: #fb7185;
+        --label-bg: rgba(15, 23, 42, 0.94);
+        --label-stroke: #334155;
+        --shadow-surface: none;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      html.dark body {
+        letter-spacing: 0.008em;
+      }
+
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        background: none;
+        color: inherit;
+      }
+
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .tabular {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* Shell Layout */
+      .app-shell {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Top Navigation Bar (Strict 3-Zone Single Row) */
+      .topbar {
+        border-bottom: 1px solid var(--border);
+        background-color: var(--bg-surface);
+      }
+
+      .topbar-inner {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .brand {
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        white-space: nowrap;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-mark {
+        width: 22px;
+        height: 22px;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .hud-inline {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .hud-inline::-webkit-scrollbar {
+        display: none;
+      }
+
+      .hud-sep {
+        color: var(--text-muted);
+        user-select: none;
+      }
+
+      .hud-value {
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+
+      .hud-lives {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .heart-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+      }
+
+      .heart-icon {
+        width: 15px;
+        height: 15px;
+        transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+      }
+
+      .heart-icon.alive {
+        color: var(--err);
+      }
+
+      .heart-icon.lost {
+        color: var(--text-muted);
+        opacity: 0.3;
+        transform: scale(0.85);
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .btn-quiet {
+        min-height: 40px;
+        padding: 8px 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background-color: transparent;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+      }
+
+      .btn-quiet:hover {
+        background-color: var(--bg-subtle);
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+      }
+
+      .btn-primary {
+        min-height: 48px;
+        padding: 12px 24px;
+        border-radius: var(--radius-md);
+        background-color: var(--accent);
+        color: var(--accent-text);
+        font-size: 1rem;
+        font-weight: 700;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: background-color 150ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .btn-primary:hover {
+        background-color: var(--accent-hover);
+      }
+
+      .btn-primary:active {
+        transform: translateY(1px);
+      }
+
+      .btn-secondary {
+        min-height: 48px;
+        padding: 12px 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        font-weight: 600;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: background-color 150ms ease, border-color 150ms ease;
+      }
+
+      .btn-secondary:hover {
+        background-color: var(--bg-subtle);
+        border-color: var(--border-strong);
+      }
+
+      /* Progress Rail */
+      .progress-rail {
+        height: 4px;
+        width: 100%;
+        background-color: var(--bg-subtle);
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background-color: var(--accent);
+        transform-origin: left center;
+        transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      /* Main Container */
+      .main-wrap {
+        flex: 1;
+        width: 100%;
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 28px 24px 36px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* =========================================================
+         TITLE SCREEN
+         ========================================================= */
+      .title-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 36px;
+        align-items: stretch;
+        margin: auto 0;
+      }
+
+      .title-hero {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 20px;
+      }
+
+      .kicker {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      .hero-title {
+        margin: 0;
+        font-size: clamp(2rem, 3.6vw, 3rem);
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .hero-desc {
+        margin: 0;
+        font-size: 1.05rem;
+        color: var(--text-secondary);
+        max-width: 58ch;
+      }
+
+      .hero-meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      .hero-cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 6px;
+      }
+
+      .concept-panel {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow: var(--shadow-surface);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .concept-group-title {
+        margin: 0 0 12px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .concept-divider {
+        height: 1px;
+        background-color: var(--border);
+        margin: 2px 0;
+      }
+
+      .mini-tri-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .mini-tri-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 6px;
+        padding: 10px 8px;
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-board);
+      }
+
+      .mini-tri-item strong {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .mini-tri-item span {
+        font-size: 0.775rem;
+        color: var(--text-muted);
+        line-height: 1.3;
+      }
+
+      /* =========================================================
+         GAMEPLAY STAGE (TWO-ZONE SANDBOX)
+         ========================================================= */
+      .game-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+
+      .stage-panel {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        box-shadow: var(--shadow-surface);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .stage-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .stage-meta {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .stage-meta strong {
+        color: var(--text-primary);
+      }
+
+      .toggle-measures-btn {
+        min-height: 40px;
+        padding: 8px 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background-color: var(--bg-subtle);
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      }
+
+      .toggle-measures-btn:hover {
+        border-color: var(--accent);
+      }
+
+      .toggle-measures-btn.visual-active {
+        background-color: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .board-frame {
+        width: 100%;
+        background-color: var(--bg-board);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        position: relative;
+      }
+
+      .board-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 560 / 370;
+        user-select: none;
+      }
+
+      .stage-caption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        flex-wrap: wrap;
+      }
+
+      /* Right Column: Question + Options + Feedback */
+      .decision-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .question-header {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .question-kicker {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      .question-title {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 700;
+        line-height: 1.3;
+        text-wrap: balance;
+      }
+
+      .options-list {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .option-btn {
+        min-height: 58px;
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: var(--radius-md);
+        border: 1.5px solid var(--border);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        box-shadow: var(--shadow-surface);
+        transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 140ms ease,
+          background-color 140ms ease,
+          opacity 140ms ease;
+      }
+
+      .option-btn:hover:not(:disabled) {
+        border-color: var(--accent);
+        background-color: var(--bg-subtle);
+      }
+
+      .option-btn:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .option-btn:disabled {
+        cursor: default;
+      }
+
+      .option-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .option-key {
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-subtle);
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .option-label {
+        font-size: 1.05rem;
+        font-weight: 600;
+      }
+
+      .option-state {
+        font-size: 0.82rem;
+        font-weight: 700;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .option-btn.state-correct {
+        border-color: var(--ok-border);
+        background-color: var(--ok-bg);
+      }
+
+      .option-btn.state-correct .option-key {
+        border-color: var(--ok);
+        background-color: var(--ok);
+        color: #ffffff;
+      }
+
+      .option-btn.state-correct .option-state {
+        color: var(--ok);
+      }
+
+      .option-btn.state-wrong {
+        border-color: var(--err-border);
+        background-color: var(--err-bg);
+        animation: gentle-shake 220ms ease;
+      }
+
+      .option-btn.state-wrong .option-key {
+        border-color: var(--err);
+        background-color: var(--err);
+        color: #ffffff;
+      }
+
+      .option-btn.state-wrong .option-state {
+        color: var(--err);
+      }
+
+      .option-btn.state-eliminated {
+        opacity: 0.5;
+        border-color: var(--border);
+      }
+
+      .option-btn.state-dimmed {
+        opacity: 0.55;
+      }
+
+      @keyframes gentle-shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-5px);
+        }
+        75% {
+          transform: translateX(5px);
+        }
+      }
+
+      /* Feedback Box */
+      .feedback-card {
+        border-radius: var(--radius-md);
+        padding: 18px 20px;
+        border: 1px solid var(--border);
+        background-color: var(--bg-surface);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        animation: fade-slide 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .feedback-card.is-ok {
+        border-color: var(--ok-border);
+        background-color: var(--ok-bg);
+      }
+
+      .feedback-card.is-err {
+        border-color: var(--err-border);
+        background-color: var(--err-bg);
+      }
+
+      .feedback-card.is-reveal {
+        border-color: var(--warn-border);
+        background-color: var(--warn-bg);
+      }
+
+      @keyframes fade-slide {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .feedback-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-weight: 700;
+        font-size: 1rem;
+      }
+
+      .feedback-head.ok-text {
+        color: var(--ok);
+      }
+
+      .feedback-head.err-text {
+        color: var(--err);
+      }
+
+      .feedback-head.warn-text {
+        color: var(--warn);
+      }
+
+      .feedback-body {
+        margin: 0;
+        font-size: 0.94rem;
+        color: var(--text-primary);
+      }
+
+      .hint-box {
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-surface);
+        border: 1px solid var(--warn-border);
+        font-size: 0.9rem;
+        color: var(--text-primary);
+      }
+
+      .hint-box strong {
+        color: var(--warn);
+      }
+
+      .feedback-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 2px;
+      }
+
+      .shortcuts-note {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      /* =========================================================
+         FINAL SUMMARY SCREEN
+         ========================================================= */
+      .summary-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .summary-header {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+
+      .summary-title {
+        margin: 4px 0 8px;
+        font-size: clamp(1.6rem, 3vw, 2.25rem);
+        font-weight: 700;
+        line-height: 1.18;
+      }
+
+      .summary-subtitle {
+        margin: 0;
+        color: var(--text-secondary);
+        max-width: 58ch;
+      }
+
+      .kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .kpi-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .kpi-label {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      .kpi-value {
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .breakdown-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .breakdown-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 22px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .breakdown-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .breakdown-top h3 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+
+      .breakdown-bar {
+        height: 10px;
+        border-radius: 999px;
+        background-color: var(--bg-subtle);
+        overflow: hidden;
+      }
+
+      .breakdown-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 300ms ease;
+      }
+
+      .breakdown-bar-fill.strong {
+        background-color: var(--ok);
+      }
+
+      .breakdown-bar-fill.mid {
+        background-color: var(--warn);
+      }
+
+      .breakdown-bar-fill.low {
+        background-color: var(--err);
+      }
+
+      .breakdown-note {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+      }
+
+      .review-table-wrap {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .review-table-head {
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 700;
+        font-size: 1rem;
+      }
+
+      .review-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+
+      .review-table th,
+      .review-table td {
+        padding: 12px 18px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .review-table th {
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 0.8rem;
+      }
+
+      .review-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .status-ok {
+        color: var(--ok);
+        font-weight: 700;
+      }
+
+      .status-warn {
+        color: var(--warn);
+        font-weight: 700;
+      }
+
+      .status-err {
+        color: var(--err);
+        font-weight: 700;
+      }
+
+      /* =========================================================
+         QUICK GUIDE MODAL
+         ========================================================= */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(2, 6, 23, 0.72);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 50;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 720px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .modal-header h2 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+
+      .guide-list {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .guide-card {
+        background-color: var(--bg-board);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .guide-card strong {
+        font-size: 0.95rem;
+      }
+
+      .guide-card p {
+        margin: 0;
+        font-size: 0.83rem;
+        color: var(--text-secondary);
+      }
+
+      /* Footer */
+      .app-footer {
+        border-top: 1px solid var(--border);
+        padding: 14px 24px;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      .footer-inner {
+        max-width: 1220px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .footer-link {
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        font-size: 0.82rem;
+      }
+
+      .footer-link:hover {
+        color: var(--accent);
+      }
+
+      /* Hidden Utility */
+      .hidden {
+        display: none !important;
+      }
+
+      /* =========================================================
+         RESPONSIVE BREAKPOINTS
+         ========================================================= */
+      @media (max-width: 980px) {
+        .title-grid,
+        .game-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .kpi-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .breakdown-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .topbar-inner {
+          padding: 12px 16px;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+
+        .hud-inline {
+          order: 3;
+          width: 100%;
+          padding-top: 8px;
+          border-top: 1px solid var(--border);
+          font-size: 0.82rem;
+        }
+
+        .main-wrap {
+          padding: 18px 16px 28px;
+        }
+
+        .stage-panel {
+          padding: 14px;
+        }
+
+        .mini-tri-grid,
+        .guide-list {
+          grid-template-columns: 1fr;
+        }
+
+        .btn-quiet span.hide-sm {
+          display: none;
+        }
+
+        .option-btn {
+          min-height: 54px;
+          padding: 12px 14px;
+        }
+
+        .review-table-wrap {
+          overflow-x: auto;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Bar (3 zones: Brand | Quiet HUD | Compact Utility Controls) -->
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a href="#" id="brandHomeBtn" class="brand" aria-label="TriânguloLab — Voltar ao início">
+            <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <polygon
+                points="12,3 21,19 3,19"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linejoin="round"
+              />
+              <path d="M7.5 19V15.5H11" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+            <span>TriânguloLab</span>
+          </a>
+
+          <div id="hudBar" class="hud-inline hidden" aria-live="polite">
+            <span>Rodada <strong id="hudRound" class="hud-value tabular">1/10</strong></span>
+            <span class="hud-sep" aria-hidden="true">·</span>
+            <span>Nível <strong id="hudLevel" class="hud-value tabular">1</strong></span>
+            <span class="hud-sep" aria-hidden="true">·</span>
+            <span><strong id="hudScore" class="hud-value tabular">0</strong> pts</span>
+            <span class="hud-sep" aria-hidden="true">·</span>
+            <span>Sequência <strong id="hudStreak" class="hud-value tabular">0</strong></span>
+            <span class="hud-sep" aria-hidden="true">·</span>
+            <span class="hud-lives" aria-label="Vidas restantes">
+              <span>Vidas</span>
+              <span id="hudHearts" class="heart-row" aria-hidden="true"></span>
+              <strong id="hudLivesText" class="hud-value tabular">4/4</strong>
+            </span>
+          </div>
+
+          <div class="topbar-actions">
+            <button id="guideBtn" class="btn-quiet" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                <path
+                  d="M9.5 9.5a2.5 2.5 0 0 1 4.8.9c0 1.6-2.3 2-2.3 3.4"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <circle cx="12" cy="17.2" r="1" fill="currentColor" />
+              </svg>
+              <span>Guia rápido</span>
+            </button>
+            <button id="soundBtn" class="btn-quiet" type="button" aria-pressed="true">
+              <svg id="soundIconOn" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M11 5L6 9H3v6h3l5 4V5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <svg id="soundIconOff" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M11 5L6 9H3v6h3l5 4V5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <path d="M21 9l-6 6M15 9l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span id="soundLabel" class="hide-sm">Som</span>
+            </button>
+            <button id="themeBtn" class="btn-quiet" type="button" aria-label="Alternar tema claro ou escuro">
+              <svg id="themeIconLight" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2" />
+                <path
+                  d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <svg id="themeIconDark" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span id="themeLabel" class="hide-sm">Claro</span>
+            </button>
+          </div>
+        </div>
+        <div class="progress-rail" aria-hidden="true">
+          <div id="progressFill" class="progress-fill" style="transform: scaleX(0)"></div>
+        </div>
+      </header>
+
+      <main class="main-wrap">
+        <!-- =======================================================
+             SCREEN 1: TITLE MENU
+             ======================================================= -->
+        <section id="screenTitle" class="title-grid" aria-labelledby="heroHeading">
+          <div class="title-hero">
+            <div class="kicker">Geometria · 7º e 8º ano do Ensino Fundamental</div>
+            <h1 id="heroHeading" class="hero-title">Classificação de Triângulos</h1>
+            <p class="hero-desc">
+              Observe cada figura desenhada em escala real e identifique o tipo de triângulo quanto aos
+              <strong>lados</strong> ou quanto aos <strong>ângulos internos</strong>. Avance pelos três
+              níveis e teste seu olho geométrico no modo desafio visual.
+            </p>
+            <div class="hero-meta-row">
+              <span>10 rodadas progressivas</span>
+              <span aria-hidden="true">·</span>
+              <span>4 vidas por partida</span>
+              <span aria-hidden="true">·</span>
+              <span>Bônus por sequência</span>
+              <span id="recordMeta" class="hidden"></span>
+            </div>
+            <div class="hero-cta-row">
+              <button id="startBtn" class="btn-primary" type="button">
+                <span>Iniciar partida</span>
+                <span class="tabular" style="font-size: 0.82rem; opacity: 0.85">Enter</span>
+              </button>
+              <button id="openGuideFromTitleBtn" class="btn-secondary" type="button">
+                Revisar regras antes de jogar
+              </button>
+            </div>
+          </div>
+
+          <aside class="concept-panel" aria-label="Resumo visual das classificações">
+            <div>
+              <h2 class="concept-group-title">Quanto aos lados</h2>
+              <div id="titleSideExamples" class="mini-tri-grid"></div>
+            </div>
+            <div class="concept-divider" aria-hidden="true"></div>
+            <div>
+              <h2 class="concept-group-title">Quanto aos ângulos</h2>
+              <div id="titleAngleExamples" class="mini-tri-grid"></div>
+            </div>
+          </aside>
+        </section>
+
+        <!-- =======================================================
+             SCREEN 2: ACTIVE GAMEPLAY
+             ======================================================= -->
+        <section id="screenPlay" class="game-grid hidden" aria-label="Área do jogo">
+          <!-- Left Zone: Proportional SVG Drafting Stage -->
+          <div class="stage-panel">
+            <div class="stage-toolbar">
+              <div class="stage-meta">
+                <strong id="stageModeLabel">Quanto aos lados</strong>
+                <span aria-hidden="true">·</span>
+                <span id="stageLevelDesc">Nível 1: Fundamentos</span>
+              </div>
+              <button id="toggleMeasuresBtn" class="toggle-measures-btn" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+                </svg>
+                <span id="toggleMeasuresText">Modo desafio visual</span>
+              </button>
+            </div>
+
+            <div class="board-frame">
+              <svg
+                id="triangleSvg"
+                class="board-svg"
+                viewBox="0 0 560 370"
+                role="img"
+                aria-labelledby="svgTitle svgDesc"
+              >
+                <title id="svgTitle">Triângulo da rodada atual</title>
+                <desc id="svgDesc">Representação geométrica proporcional do triângulo.</desc>
+              </svg>
+            </div>
+
+            <div class="stage-caption">
+              <span id="stageHintStatus">Figura desenhada em escala proporcional às medidas reais.</span>
+              <span id="visualBonusNote" class="tabular"></span>
+            </div>
+          </div>
+
+          <!-- Right Zone: Prompt, Options & Educational Feedback -->
+          <div class="decision-panel">
+            <div class="question-header">
+              <div id="questionKicker" class="question-kicker">Rodada 1 de 10 · Lados</div>
+              <h2 id="questionTitle" class="question-title"></h2>
+            </div>
+
+            <div id="optionsContainer" class="options-list" role="group" aria-label="Alternativas de resposta"></div>
+
+            <div id="feedbackCard" class="feedback-card hidden" role="status" aria-live="polite">
+              <div id="feedbackHead" class="feedback-head"></div>
+              <p id="feedbackBody" class="feedback-body"></p>
+              <div id="hintBox" class="hint-box hidden"></div>
+              <div id="feedbackActions" class="feedback-actions"></div>
+            </div>
+
+            <div class="shortcuts-note">
+              Atalhos de teclado: <strong class="tabular">1–4</strong> para responder ·
+              <strong class="tabular">Enter</strong> para avançar ·
+              <strong class="tabular">M</strong> para alternar medidas
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             SCREEN 3: FINAL SUMMARY
+             ======================================================= -->
+        <section id="screenSummary" class="summary-wrap hidden" aria-labelledby="summaryHeading">
+          <div class="summary-header">
+            <div>
+              <div id="summaryKicker" class="kicker">Resumo da partida</div>
+              <h2 id="summaryHeading" class="summary-title"></h2>
+              <p id="summarySubtitle" class="summary-subtitle"></p>
+            </div>
+            <div class="hero-cta-row">
+              <button id="playAgainBtn" class="btn-primary" type="button">
+                <span>Jogar novamente</span>
+                <span class="tabular" style="font-size: 0.82rem; opacity: 0.85">Enter</span>
+              </button>
+              <button id="backToTitleBtn" class="btn-secondary" type="button">Tela inicial</button>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <span class="kpi-label">Pontuação final</span>
+              <span id="sumScore" class="kpi-value tabular">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Acertos totais</span>
+              <span id="sumAccuracy" class="kpi-value tabular">0/10</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Maior sequência</span>
+              <span id="sumStreak" class="kpi-value tabular">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Recorde salvo</span>
+              <span id="sumRecord" class="kpi-value tabular">0</span>
+            </div>
+          </div>
+
+          <div class="breakdown-grid">
+            <article class="breakdown-card">
+              <div class="breakdown-top">
+                <h3>Classificação quanto aos Lados</h3>
+                <span id="sumSidesStat" class="tabular" style="font-weight: 700">0/5 (0%)</span>
+              </div>
+              <div class="breakdown-bar" aria-hidden="true">
+                <div id="sumSidesBar" class="breakdown-bar-fill strong" style="width: 0%"></div>
+              </div>
+              <p id="sumSidesNote" class="breakdown-note"></p>
+            </article>
+
+            <article class="breakdown-card">
+              <div class="breakdown-top">
+                <h3>Classificação quanto aos Ângulos</h3>
+                <span id="sumAnglesStat" class="tabular" style="font-weight: 700">0/5 (0%)</span>
+              </div>
+              <div class="breakdown-bar" aria-hidden="true">
+                <div id="sumAnglesBar" class="breakdown-bar-fill strong" style="width: 0%"></div>
+              </div>
+              <p id="sumAnglesNote" class="breakdown-note"></p>
+            </article>
+          </div>
+
+          <div class="review-table-wrap">
+            <div class="review-table-head">Revisão rodada a rodada</div>
+            <table class="review-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Critério</th>
+                  <th>Medidas</th>
+                  <th>Classificação</th>
+                  <th>Desempenho</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <div class="footer-inner">
+          <span>TriânguloLab · Geometria para o Ensino Fundamental II (7º e 8º ano)</span>
+          <button id="downloadHtmlBtn" class="footer-link" type="button">
+            Baixar arquivo único (.html) para uso offline
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Quick Reference Modal -->
+    <div id="guideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="guideModalTitle">Guia rápido de classificação de triângulos</h2>
+          <button id="closeGuideBtn" class="btn-quiet" type="button">Fechar (Esc)</button>
+        </div>
+
+        <div>
+          <h3 class="concept-group-title">1. Quanto às medidas dos lados</h3>
+          <div class="guide-list">
+            <div class="guide-card">
+              <strong>Equilátero</strong>
+              <p>Possui os <strong>3 lados com a mesma medida</strong> (e os 3 ângulos iguais a 60°).</p>
+            </div>
+            <div class="guide-card">
+              <strong>Isósceles</strong>
+              <p>Possui <strong>2 lados com medidas iguais</strong> e 1 lado diferente (a base).</p>
+            </div>
+            <div class="guide-card">
+              <strong>Escaleno</strong>
+              <p>Possui os <strong>3 lados com medidas diferentes</strong> entre si.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="concept-group-title">2. Quanto às medidas dos ângulos internos (soma sempre igual a 180°)</h3>
+          <div class="guide-list">
+            <div class="guide-card">
+              <strong>Acutângulo</strong>
+              <p>Todos os <strong>3 ângulos são agudos</strong>, ou seja, menores que 90°.</p>
+            </div>
+            <div class="guide-card">
+              <strong>Retângulo</strong>
+              <p>Possui exatamente <strong>1 ângulo reto (90°)</strong>, indicado pelo quadradinho no vértice.</p>
+            </div>
+            <div class="guide-card">
+              <strong>Obtusângulo</strong>
+              <p>Possui exatamente <strong>1 ângulo obtuso</strong>, isto é, maior que 90° e menor que 180°.</p>
+            </div>
+          </div>
+        </div>
+
+        <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted)">
+          Lembrete importante: para três segmentos formarem um triângulo, a medida de cada lado deve ser sempre menor
+          que a soma das medidas dos outros dois lados (desigualdade triangular).
+        </p>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* =========================================================
+           1. BANCO DE RODADAS (JSON INTERNO VERIFICADO MATEMATICAMENTE)
+           =========================================================
+           Regras verificadas:
+           - Lados: cada lado < soma dos outros dois (desigualdade triangular).
+           - Ângulos: soma exata de 180°, todos > 0°.
+        */
+        const RODADAS = [
+          {
+            id: 1,
+            modoClassificacao: 'lados',
+            nivel: 1,
+            rotacao: 0,
+            enunciado: 'Observe as medidas dos três lados do triângulo. Como ele é classificado quanto aos lados?',
+            medidasLados: [6, 6, 6],
+            opcoes: ['Equilátero', 'Isósceles', 'Escaleno', 'Retângulo'],
+            respostaCorreta: 0,
+            feedbackErro: {
+              1: 'Atenção à diferença: no triângulo isósceles apenas dois lados têm medidas iguais (e o terceiro é diferente). Aqui, todos os três lados medem 6 cm.',
+              2: 'O triângulo escaleno tem os três lados com medidas diferentes. Observe que aqui todos os lados têm o mesmo valor: 6 cm.',
+              3: '"Retângulo" classifica o triângulo quanto aos ângulos (um ângulo de 90°), e não quanto aos lados.'
+            },
+            dica: 'Conte quantos lados possuem exatamente a mesma medida: 6 cm, 6 cm e 6 cm.'
+          },
+          {
+            id: 2,
+            modoClassificacao: 'angulos',
+            nivel: 1,
+            rotacao: 0,
+            enunciado: 'Analise os ângulos internos destacados na figura. Como este triângulo é classificado quanto aos ângulos?',
+            medidasAngulos: [90, 50, 40],
+            opcoes: ['Acutângulo', 'Retângulo', 'Obtusângulo', 'Escaleno'],
+            respostaCorreta: 1,
+            feedbackErro: {
+              0: 'No triângulo acutângulo todos os três ângulos são menores que 90°. Aqui existe um ângulo exatamente igual a 90°.',
+              2: 'O triângulo obtusângulo precisa de um ângulo maior que 90°. O maior ângulo desta figura mede exatamente 90°.',
+              3: '"Escaleno" é uma classificação quanto aos lados, mas esta rodada pede a classificação quanto aos ângulos.'
+            },
+            dica: 'Procure o marcador quadrado no vértice A: ele indica um ângulo reto de 90°.'
+          },
+          {
+            id: 3,
+            modoClassificacao: 'lados',
+            nivel: 1,
+            rotacao: 0,
+            enunciado: 'Compare os comprimentos dos lados AB, BC e AC. Qual é a classificação quanto aos lados?',
+            medidasLados: [7, 7, 4],
+            opcoes: ['Equilátero', 'Isósceles', 'Escaleno', 'Acutângulo'],
+            respostaCorreta: 1,
+            feedbackErro: {
+              0: 'Para ser equilátero, os três lados precisariam ter a mesma medida. Aqui dois lados medem 7 cm, mas a base mede 4 cm.',
+              2: 'No triângulo escaleno nenhum lado tem medida igual a outro. Repare que dois lados repetem a medida de 7 cm.',
+              3: '"Acutângulo" refere-se aos ângulos internos. Esta pergunta pede a classificação quanto aos lados.'
+            },
+            dica: 'Verifique se há dois lados congruentes (com o mesmo tracinho) e um lado diferente.'
+          },
+          {
+            id: 4,
+            modoClassificacao: 'angulos',
+            nivel: 2,
+            rotacao: -12,
+            enunciado: 'Observe a abertura dos ângulos internos (soma 180°). Qual é a classificação deste triângulo quanto aos ângulos?',
+            medidasAngulos: [120, 35, 25],
+            opcoes: ['Acutângulo', 'Retângulo', 'Obtusângulo', 'Isósceles'],
+            respostaCorreta: 2,
+            feedbackErro: {
+              0: 'Para ser acutângulo, nenhum ângulo pode passar de 89°. Aqui o vértice A possui um ângulo de 120°, que é maior que 90°.',
+              1: 'Um triângulo retângulo tem um ângulo de exatamente 90°. Aqui o maior ângulo tem abertura bem maior: 120°.',
+              3: '"Isósceles" classifica quanto aos lados. Observe o enunciado: estamos classificando quanto aos ângulos.'
+            },
+            dica: 'Compare o maior ângulo da figura com 90°: se passar de 90°, ele é obtuso.'
+          },
+          {
+            id: 5,
+            modoClassificacao: 'lados',
+            nivel: 2,
+            rotacao: 15,
+            enunciado: 'Este triângulo está inclinado. Analise as medidas dos três lados e escolha a classificação correta quanto aos lados.',
+            medidasLados: [5, 8, 10],
+            opcoes: ['Equilátero', 'Isósceles', 'Escaleno', 'Obtusângulo'],
+            respostaCorreta: 2,
+            feedbackErro: {
+              0: 'No equilátero os três lados são iguais. Aqui temos 5 cm, 8 cm e 10 cm — nenhum par é igual.',
+              1: 'Para ser isósceles seriam necessários dois lados com a mesma medida, o que não acontece com 5 cm, 8 cm e 10 cm.',
+              3: '"Obtusângulo" é uma classificação quanto aos ângulos. Aqui queremos classificar pelos lados.'
+            },
+            dica: 'Compare os três números (5, 8 e 10): existe algum valor repetido?'
+          },
+          {
+            id: 6,
+            modoClassificacao: 'angulos',
+            nivel: 2,
+            rotacao: 22,
+            enunciado: 'Observe os três ângulos internos deste triângulo rotacionado. Como ele se classifica quanto aos ângulos?',
+            medidasAngulos: [70, 65, 45],
+            opcoes: ['Acutângulo', 'Retângulo', 'Obtusângulo', 'Equilátero'],
+            respostaCorreta: 0,
+            feedbackErro: {
+              1: 'Não há nenhum ângulo de 90° na figura; o maior ângulo mede 70°, ainda menor que um ângulo reto.',
+              2: 'Nenhum ângulo ultrapassa 90° (os três medem 70°, 65° e 45°), portanto não existe ângulo obtuso.',
+              3: '"Equilátero" classifica quanto aos lados (e teria três ângulos de 60°). Aqui a pergunta é quanto aos ângulos.'
+            },
+            dica: 'Verifique se o maior dos três ângulos é menor, igual ou maior que 90°.'
+          },
+          {
+            id: 7,
+            modoClassificacao: 'lados',
+            nivel: 2,
+            rotacao: -48,
+            enunciado: 'Mesmo girado em outra posição, observe a relação entre os três lados. Qual é a classificação quanto aos lados?',
+            medidasLados: [9, 6, 9],
+            opcoes: ['Equilátero', 'Isósceles', 'Escaleno', 'Retângulo'],
+            respostaCorreta: 1,
+            feedbackErro: {
+              0: 'Cuidado para não confundir dois lados iguais com três lados iguais: dois lados medem 9 cm, mas o terceiro mede 6 cm.',
+              2: 'Um triângulo escaleno tem todas as medidas diferentes. Aqui a medida 9 cm aparece em dois lados.',
+              3: '"Retângulo" classifica quanto aos ângulos, não quanto aos lados.'
+            },
+            dica: 'A rotação não muda a classificação: procure dois lados que tenham exatamente o mesmo comprimento (9 cm).'
+          },
+          {
+            id: 8,
+            modoClassificacao: 'angulos',
+            nivel: 3,
+            rotacao: 38,
+            enunciado: 'Desafio visual: mesmo sem olhar os números, observe os cantos deste triângulo inclinado. Qual é sua classificação quanto aos ângulos?',
+            medidasAngulos: [90, 62, 28],
+            opcoes: ['Acutângulo', 'Retângulo', 'Obtusângulo', 'Escaleno'],
+            respostaCorreta: 1,
+            feedbackErro: {
+              0: 'Embora a rotação disfarce a posição tradicional, o vértice A forma exatamente um canto reto de 90° (como o canto de uma folha).',
+              2: 'O maior ângulo não ultrapassa 90°: ele forma exatamente um ângulo reto (90°), e os outros dois somam 90° (62° + 28°).',
+              3: '"Escaleno" refere-se aos lados; esta rodada avalia a classificação quanto aos ângulos.'
+            },
+            dica: 'Imagine girar a cabeça ou usar o canto de um esquadro no vértice A: os dois lados se encontram perpendicularmente (90°).'
+          },
+          {
+            id: 9,
+            modoClassificacao: 'lados',
+            nivel: 3,
+            rotacao: -25,
+            enunciado: 'Desafio visual: compare o comprimento aparente dos três segmentos. Como este triângulo é classificado quanto aos lados?',
+            medidasLados: [4, 7, 9],
+            opcoes: ['Equilátero', 'Isósceles', 'Escaleno', 'Obtusângulo'],
+            respostaCorreta: 2,
+            feedbackErro: {
+              0: 'No triângulo equilátero todos os lados parecem exatamente iguais. Aqui há claramente um lado bem curto, um médio e um bem longo (4 cm, 7 cm e 9 cm).',
+              1: 'No triângulo isósceles dois lados têm exatamente o mesmo comprimento. Aqui as três medidas são distintas: 4 cm, 7 cm e 9 cm.',
+              3: '"Obtusângulo" é uma classificação pelos ângulos, enquanto o enunciado pede a classificação quanto aos lados.'
+            },
+            dica: 'Repare na diferença visual entre o menor lado (4 cm), o intermediário (7 cm) e o maior (9 cm).'
+          },
+          {
+            id: 10,
+            modoClassificacao: 'angulos',
+            nivel: 3,
+            rotacao: 18,
+            enunciado: 'Desafio visual final: observe a maior abertura interna deste triângulo. Qual é sua classificação quanto aos ângulos?',
+            medidasAngulos: [116, 36, 28],
+            opcoes: ['Acutângulo', 'Retângulo', 'Obtusângulo', 'Isósceles'],
+            respostaCorreta: 2,
+            feedbackErro: {
+              0: 'Para ser acutângulo todos os ângulos deveriam ser mais fechados que um canto reto (90°). O vértice A é bem mais aberto: 116°.',
+              1: 'O vértice A abre bem mais do que o canto de 90° de um esquadro: ele mede 116°, caracterizando um ângulo obtuso.',
+              3: '"Isósceles" classifica quanto aos lados, mas a rodada pede a classificação quanto aos ângulos.'
+            },
+            dica: 'Compare visualmente o ângulo mais aberto (vértice A) com um canto reto de 90°: ele é mais aberto que 90°.'
+          }
+        ];
+
+        /* =========================================================
+           2. VALIDADOR MATEMÁTICO INTERNO
+           ========================================================= */
+        function classificarPorLados(lados) {
+          const [a, b, c] = lados;
+          if (a === b && b === c) return 'Equilátero';
+          if (a === b || b === c || a === c) return 'Isósceles';
+          return 'Escaleno';
+        }
+
+        function classificarPorAngulos(angulos) {
+          const max = Math.max(...angulos);
+          if (Math.abs(max - 90) < 1e-6) return 'Retângulo';
+          if (max > 90) return 'Obtusângulo';
+          return 'Acutângulo';
+        }
+
+        function validarRodada(r) {
+          if (r.modoClassificacao === 'lados') {
+            const [a, b, c] = r.medidasLados || [];
+            if (![a, b, c].every((n) => typeof n === 'number' && n > 0)) {
+              throw new Error(`Rodada ${r.id}: medidas de lados inválidas.`);
+            }
+            if (!(a + b > c && a + c > b && b + c > a)) {
+              throw new Error(`Rodada ${r.id}: viola a desigualdade triangular (${a}, ${b}, ${c}).`);
+            }
+            const esperado = classificarPorLados(r.medidasLados);
+            if (r.opcoes[r.respostaCorreta] !== esperado) {
+              throw new Error(`Rodada ${r.id}: resposta esperada "${esperado}", encontrada "${r.opcoes[r.respostaCorreta]}".`);
+            }
+          } else if (r.modoClassificacao === 'angulos') {
+            const [a1, a2, a3] = r.medidasAngulos || [];
+            if (![a1, a2, a3].every((n) => typeof n === 'number' && n > 0)) {
+              throw new Error(`Rodada ${r.id}: ângulos inválidos.`);
+            }
+            const soma = a1 + a2 + a3;
+            if (Math.abs(soma - 180) > 1e-6) {
+              throw new Error(`Rodada ${r.id}: soma dos ângulos é ${soma}°, deve ser 180°.`);
+            }
+            const esperado = classificarPorAngulos(r.medidasAngulos);
+            if (r.opcoes[r.respostaCorreta] !== esperado) {
+              throw new Error(`Rodada ${r.id}: resposta esperada "${esperado}", encontrada "${r.opcoes[r.respostaCorreta]}".`);
+            }
+          }
+          return true;
+        }
+
+        RODADAS.forEach(validarRodada);
+
+        /* =========================================================
+           3. MOTOR GEOMÉTRICO SVG (PROPORCIONAL & SEM SOBREPOSIÇÃO)
+           ========================================================= */
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+
+        function el(tag, attrs = {}, textContent = null) {
+          const node = document.createElementNS(SVG_NS, tag);
+          for (const [k, v] of Object.entries(attrs)) {
+            node.setAttribute(k, String(v));
+          }
+          if (textContent !== null) node.textContent = textContent;
+          return node;
+        }
+
+        function rad(deg) {
+          return (deg * Math.PI) / 180;
+        }
+
+        function deg(radians) {
+          return (radians * 180) / Math.PI;
+        }
+
+        function dist(p, q) {
+          return Math.hypot(q.x - p.x, q.y - p.y);
+        }
+
+        function unitVec(from, to) {
+          const len = dist(from, to) || 1;
+          return { x: (to.x - from.x) / len, y: (to.y - from.y) / len };
+        }
+
+        /**
+         * Calcula vértices A, B, C proporcionalmente a partir de lados [a=BC, b=AC, c=AB]
+         * ou ângulos [angA, angB, angC] (via Lei dos Senos + Lei dos Cossenos).
+         */
+        function computeTriangleGeometry(spec) {
+          let a, b, c, angA, angB, angC;
+          if (spec.medidasLados) {
+            [a, b, c] = spec.medidasLados;
+            const cosA = Math.max(-1, Math.min(1, (b * b + c * c - a * a) / (2 * b * c)));
+            const cosB = Math.max(-1, Math.min(1, (a * a + c * c - b * b) / (2 * a * c)));
+            angA = deg(Math.acos(cosA));
+            angB = deg(Math.acos(cosB));
+            angC = 180 - angA - angB;
+          } else {
+            [angA, angB, angC] = spec.medidasAngulos;
+            a = Math.sin(rad(angA));
+            b = Math.sin(rad(angB));
+            c = Math.sin(rad(angC));
+          }
+
+          const radA = rad(angA);
+          const raw = [
+            { x: 0, y: 0, name: 'A', angle: angA },
+            { x: c, y: 0, name: 'B', angle: angB },
+            { x: b * Math.cos(radA), y: -b * Math.sin(radA), name: 'C', angle: angC }
+          ];
+
+          // Rotacionar em torno do baricentro
+          const cx = (raw[0].x + raw[1].x + raw[2].x) / 3;
+          const cy = (raw[0].y + raw[1].y + raw[2].y) / 3;
+          const theta = rad(spec.rotacao || 0);
+          const cosT = Math.cos(theta);
+          const sinT = Math.sin(theta);
+
+          const rotated = raw.map((p) => {
+            const dx = p.x - cx;
+            const dy = p.y - cy;
+            return {
+              ...p,
+              x: dx * cosT - dy * sinT,
+              y: dx * sinT + dy * cosT
+            };
+          });
+
+          return {
+            vertices: rotated,
+            sides: [
+              { from: 1, to: 2, opp: 0, len: a, label: spec.medidasLados ? `${a} cm` : null },
+              { from: 0, to: 2, opp: 1, len: b, label: spec.medidasLados ? `${b} cm` : null },
+              { from: 0, to: 1, opp: 2, len: c, label: spec.medidasLados ? `${c} cm` : null }
+            ]
+          };
+        }
+
+        function fitVertices(vertices, width, height, padX, padY) {
+          const xs = vertices.map((p) => p.x);
+          const ys = vertices.map((p) => p.y);
+          const minX = Math.min(...xs);
+          const maxX = Math.max(...xs);
+          const minY = Math.min(...ys);
+          const maxY = Math.max(...ys);
+
+          const boxW = maxX - minX || 1;
+          const boxH = maxY - minY || 1;
+          const availW = width - padX * 2;
+          const availH = height - padY * 2;
+          const scale = Math.min(availW / boxW, availH / boxH);
+
+          const midX = (minX + maxX) / 2;
+          const midY = (minY + maxY) / 2;
+
+          return vertices.map((p) => ({
+            ...p,
+            x: width / 2 + (p.x - midX) * scale,
+            y: height / 2 + (p.y - midY) * scale
+          }));
+        }
+
+        function drawLabelPill(svg, x, y, text, accentColor = null) {
+          const g = el('g');
+          const approxW = Math.max(44, text.length * 8.4 + 16);
+          const h = 26;
+          g.appendChild(
+            el('rect', {
+              x: (x - approxW / 2).toFixed(1),
+              y: (y - h / 2).toFixed(1),
+              width: approxW.toFixed(1),
+              height: h,
+              rx: 6,
+              fill: 'var(--label-bg)',
+              stroke: accentColor || 'var(--label-stroke)',
+              'stroke-width': accentColor ? '1.4' : '1'
+            })
+          );
+          g.appendChild(
+            el(
+              'text',
+              {
+                x: x.toFixed(1),
+                y: (y + 4.8).toFixed(1),
+                'text-anchor': 'middle',
+                fill: accentColor || 'var(--text-primary)',
+                'font-family': 'var(--font-mono)',
+                'font-size': '13.5',
+                'font-weight': '700'
+              },
+              text
+            )
+          );
+          svg.appendChild(g);
+        }
+
+        function drawBlueprintGrid(svg, width, height) {
+          const gridGroup = el('g', { 'aria-hidden': 'true' });
+          const step = 28;
+          for (let x = step; x < width; x += step) {
+            const major = x % (step * 4) === 0;
+            gridGroup.appendChild(
+              el('line', {
+                x1: x,
+                y1: 0,
+                x2: x,
+                y2: height,
+                stroke: major ? 'var(--grid-major)' : 'var(--grid-minor)',
+                'stroke-width': major ? '1' : '0.75'
+              })
+            );
+          }
+          for (let y = step; y < height; y += step) {
+            const major = y % (step * 4) === 0;
+            gridGroup.appendChild(
+              el('line', {
+                x1: 0,
+                y1: y,
+                x2: width,
+                y2: y,
+                stroke: major ? 'var(--grid-major)' : 'var(--grid-minor)',
+                'stroke-width': major ? '1' : '0.75'
+              })
+            );
+          }
+          svg.appendChild(gridGroup);
+        }
+
+        /**
+         * Desenha o triângulo completo no palco principal.
+         */
+        function renderTriangleStage(svg, rodada, showMeasures) {
+          while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+          const W = 560;
+          const H = 370;
+
+          // Acessibilidade SVG
+          const titleText =
+            rodada.modoClassificacao === 'lados'
+              ? `Triângulo da rodada ${rodada.id} para classificação quanto aos lados`
+              : `Triângulo da rodada ${rodada.id} para classificação quanto aos ângulos`;
+          const descText = showMeasures
+            ? rodada.modoClassificacao === 'lados'
+              ? `Triângulo com lados medindo ${rodada.medidasLados.join(' cm, ')} cm.`
+              : `Triângulo com ângulos internos medindo ${rodada.medidasAngulos.join('°, ')}°.`
+            : 'Modo desafio visual ativo: medidas ocultas para observação proporcional da figura.';
+
+          svg.appendChild(el('title', { id: 'svgTitle' }, titleText));
+          svg.appendChild(el('desc', { id: 'svgDesc' }, descText));
+
+          drawBlueprintGrid(svg, W, H);
+
+          const geom = computeTriangleGeometry(rodada);
+          const pts = fitVertices(geom.vertices, W, H, 84, 72);
+          const centroid = {
+            x: (pts[0].x + pts[1].x + pts[2].x) / 3,
+            y: (pts[0].y + pts[1].y + pts[2].y) / 3
+          };
+
+          // Polígono principal do triângulo
+          const polyPoints = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+          svg.appendChild(
+            el('polygon', {
+              points: polyPoints,
+              fill: 'var(--tri-fill)',
+              stroke: 'var(--tri-stroke)',
+              'stroke-width': '3',
+              'stroke-linejoin': 'round'
+            })
+          );
+
+          // Se modo ângulos e showMeasures ativo, desenhar arcos / marcador de 90° e rótulos
+          if (rodada.modoClassificacao === 'angulos' && showMeasures) {
+            const angleGroup = el('g');
+            pts.forEach((v, idx) => {
+              const p1 = pts[(idx + 1) % 3];
+              const p2 = pts[(idx + 2) % 3];
+              const u1 = unitVec(v, p1);
+              const u2 = unitVec(v, p2);
+              const minAdj = Math.min(dist(v, p1), dist(v, p2));
+              const angleVal = Math.round(v.angle);
+              const isRight = Math.abs(v.angle - 90) < 0.08;
+              const isObtuse = v.angle > 90.08;
+              const strokeColor = isRight
+                ? 'var(--angle-right)'
+                : isObtuse
+                  ? 'var(--angle-obtuse)'
+                  : 'var(--angle-acute)';
+
+              if (isRight) {
+                const sq = Math.min(22, minAdj * 0.24);
+                const q1 = { x: v.x + u1.x * sq, y: v.y + u1.y * sq };
+                const q2 = { x: v.x + (u1.x + u2.x) * sq, y: v.y + (u1.y + u2.y) * sq };
+                const q3 = { x: v.x + u2.x * sq, y: v.y + u2.y * sq };
+                angleGroup.appendChild(
+                  el('polygon', {
+                    points: `${v.x.toFixed(1)},${v.y.toFixed(1)} ${q1.x.toFixed(1)},${q1.y.toFixed(1)} ${q2.x.toFixed(1)},${q2.y.toFixed(1)} ${q3.x.toFixed(1)},${q3.y.toFixed(1)}`,
+                    fill: strokeColor,
+                    'fill-opacity': '0.2'
+                  })
+                );
+                angleGroup.appendChild(
+                  el('polyline', {
+                    points: `${q1.x.toFixed(1)},${q1.y.toFixed(1)} ${q2.x.toFixed(1)},${q2.y.toFixed(1)} ${q3.x.toFixed(1)},${q3.y.toFixed(1)}`,
+                    fill: 'none',
+                    stroke: strokeColor,
+                    'stroke-width': '2.4',
+                    'stroke-linejoin': 'miter'
+                  })
+                );
+              } else {
+                const r = Math.max(20, Math.min(34, minAdj * 0.28));
+                const s1 = { x: v.x + u1.x * r, y: v.y + u1.y * r };
+                const s2 = { x: v.x + u2.x * r, y: v.y + u2.y * r };
+                const cross = u1.x * u2.y - u1.y * u2.x;
+                const sweep = cross > 0 ? 1 : 0;
+                const sectorPath = `M ${v.x.toFixed(1)} ${v.y.toFixed(1)} L ${s1.x.toFixed(1)} ${s1.y.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 ${sweep} ${s2.x.toFixed(1)} ${s2.y.toFixed(1)} Z`;
+                const arcPath = `M ${s1.x.toFixed(1)} ${s1.y.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 ${sweep} ${s2.x.toFixed(1)} ${s2.y.toFixed(1)}`;
+                angleGroup.appendChild(
+                  el('path', {
+                    d: sectorPath,
+                    fill: strokeColor,
+                    'fill-opacity': '0.16'
+                  })
+                );
+                angleGroup.appendChild(
+                  el('path', {
+                    d: arcPath,
+                    fill: 'none',
+                    stroke: strokeColor,
+                    'stroke-width': '2.4'
+                  })
+                );
+              }
+
+              // Posição sem colisão para o texto do ângulo
+              const bx = u1.x + u2.x;
+              const by = u1.y + u2.y;
+              const blen = Math.hypot(bx, by) || 1;
+              const bis = { x: bx / blen, y: by / blen };
+
+              let lx, ly;
+              if (v.angle < 42) {
+                // Ângulo agudo estreito: posiciona externamente ao longo da bissetriz oposta
+                lx = v.x - bis.x * 36;
+                ly = v.y - bis.y * 36;
+              } else {
+                const offset = isRight ? 40 : 48;
+                lx = v.x + bis.x * offset;
+                ly = v.y + bis.y * offset;
+              }
+
+              // Garante permanência dentro do viewBox
+              lx = Math.max(36, Math.min(W - 36, lx));
+              ly = Math.max(24, Math.min(H - 24, ly));
+
+              drawLabelPill(angleGroup, lx, ly, `${angleVal}°`, strokeColor);
+            });
+            svg.appendChild(angleGroup);
+          }
+
+          // Se modo lados e showMeasures ativo, desenhar tracinhos de congruência e rótulos de medida
+          if (rodada.modoClassificacao === 'lados' && showMeasures) {
+            // Contar frequências para marcar lados congruentes (tracinhos iguais)
+            const freq = {};
+            geom.sides.forEach((s) => {
+              freq[s.len] = (freq[s.len] || 0) + 1;
+            });
+
+            geom.sides.forEach((side) => {
+              const p1 = pts[side.from];
+              const p2 = pts[side.to];
+              const opp = pts[side.opp];
+              const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+
+              // Vetor normal apontando para fora do triângulo
+              const dx = p2.x - p1.x;
+              const dy = p2.y - p1.y;
+              const len = Math.hypot(dx, dy) || 1;
+              let nx = -dy / len;
+              let ny = dx / len;
+              const dotOut = nx * (mid.x - opp.x) + ny * (mid.y - opp.y);
+              if (dotOut < 0) {
+                nx = -nx;
+                ny = -ny;
+              }
+
+              // Tracinho de congruência para lados com medidas iguais
+              if (freq[side.len] >= 2) {
+                const tickHalf = 7;
+                svg.appendChild(
+                  el('line', {
+                    x1: (mid.x - nx * tickHalf).toFixed(1),
+                    y1: (mid.y - ny * tickHalf).toFixed(1),
+                    x2: (mid.x + nx * tickHalf).toFixed(1),
+                    y2: (mid.y + ny * tickHalf).toFixed(1),
+                    stroke: 'var(--warn)',
+                    'stroke-width': '2.4',
+                    'stroke-linecap': 'round'
+                  })
+                );
+              }
+
+              const lx = Math.max(40, Math.min(W - 40, mid.x + nx * 28));
+              const ly = Math.max(24, Math.min(H - 24, mid.y + ny * 28));
+              drawLabelPill(svg, lx, ly, side.label);
+            });
+          }
+
+          // Vértices A, B, C (sempre visíveis para referência do enunciado e dicas)
+          pts.forEach((v) => {
+            svg.appendChild(
+              el('circle', {
+                cx: v.x.toFixed(1),
+                cy: v.y.toFixed(1),
+                r: '4.5',
+                fill: 'var(--bg-surface)',
+                stroke: 'var(--tri-stroke)',
+                'stroke-width': '2.2'
+              })
+            );
+
+            // Posicionar letra do vértice para fora do baricentro
+            const out = unitVec(centroid, v);
+            const distOffset = rodada.modoClassificacao === 'angulos' && showMeasures && v.angle < 42 ? 16 : 19;
+            // Se o ângulo agudo colocou o rótulo de graus fora, desloca levemente a letra lateralmente
+            let vx = v.x + out.x * distOffset;
+            let vy = v.y + out.y * distOffset;
+            if (rodada.modoClassificacao === 'angulos' && showMeasures && v.angle < 42) {
+              vx = v.x - out.y * 18;
+              vy = v.y + out.x * 18;
+            }
+            vx = Math.max(16, Math.min(W - 16, vx));
+            vy = Math.max(18, Math.min(H - 12, vy));
+
+            svg.appendChild(
+              el(
+                'text',
+                {
+                  x: vx.toFixed(1),
+                  y: (vy + 4).toFixed(1),
+                  'text-anchor': 'middle',
+                  fill: 'var(--text-muted)',
+                  'font-family': 'var(--font-sans)',
+                  'font-size': '13',
+                  'font-weight': '700'
+                },
+                v.name
+              )
+            );
+          });
+        }
+
+        /**
+         * Desenha miniaturas SVG proporcionais para a tela inicial.
+         */
+        function createMiniTriangleSvg(spec) {
+          const svg = el('svg', {
+            viewBox: '0 0 96 68',
+            width: '96',
+            height: '68',
+            'aria-hidden': 'true'
+          });
+
+          const geom = computeTriangleGeometry(spec);
+          const pts = fitVertices(geom.vertices, 96, 68, 14, 10);
+
+          svg.appendChild(
+            el('polygon', {
+              points: pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '),
+              fill: 'var(--tri-fill)',
+              stroke: 'var(--tri-stroke)',
+              'stroke-width': '2.2',
+              'stroke-linejoin': 'round'
+            })
+          );
+
+          if (spec.markRight) {
+            const v = pts[0];
+            const u1 = unitVec(v, pts[1]);
+            const u2 = unitVec(v, pts[2]);
+            const d = 10;
+            const q1 = { x: v.x + u1.x * d, y: v.y + u1.y * d };
+            const q2 = { x: v.x + (u1.x + u2.x) * d, y: v.y + (u1.y + u2.y) * d };
+            const q3 = { x: v.x + u2.x * d, y: v.y + u2.y * d };
+            svg.appendChild(
+              el('polyline', {
+                points: `${q1.x.toFixed(1)},${q1.y.toFixed(1)} ${q2.x.toFixed(1)},${q2.y.toFixed(1)} ${q3.x.toFixed(1)},${q3.y.toFixed(1)}`,
+                fill: 'none',
+                stroke: 'var(--angle-right)',
+                'stroke-width': '2'
+              })
+            );
+          }
+
+          if (spec.markObtuse) {
+            const v = pts[0];
+            const u1 = unitVec(v, pts[1]);
+            const u2 = unitVec(v, pts[2]);
+            const r = 13;
+            const s1 = { x: v.x + u1.x * r, y: v.y + u1.y * r };
+            const s2 = { x: v.x + u2.x * r, y: v.y + u2.y * r };
+            const sweep = u1.x * u2.y - u1.y * u2.x > 0 ? 1 : 0;
+            svg.appendChild(
+              el('path', {
+                d: `M ${s1.x.toFixed(1)} ${s1.y.toFixed(1)} A ${r} ${r} 0 0 ${sweep} ${s2.x.toFixed(1)} ${s2.y.toFixed(1)}`,
+                fill: 'none',
+                stroke: 'var(--angle-obtuse)',
+                'stroke-width': '2.2'
+              })
+            );
+          }
+
+          if (spec.ticks) {
+            geom.sides.forEach((side, i) => {
+              if (!spec.ticks[i]) return;
+              const p1 = pts[side.from];
+              const p2 = pts[side.to];
+              const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+              const dx = p2.x - p1.x;
+              const dy = p2.y - p1.y;
+              const len = Math.hypot(dx, dy) || 1;
+              const nx = -dy / len;
+              const ny = dx / len;
+              svg.appendChild(
+                el('line', {
+                  x1: (mid.x - nx * 4.5).toFixed(1),
+                  y1: (mid.y - ny * 4.5).toFixed(1),
+                  x2: (mid.x + nx * 4.5).toFixed(1),
+                  y2: (mid.y + ny * 4.5).toFixed(1),
+                  stroke: 'var(--warn)',
+                  'stroke-width': '2'
+                })
+              );
+            });
+          }
+
+          return svg;
+        }
+
+        function populateTitleExamples() {
+          const sideContainer = document.getElementById('titleSideExamples');
+          const angleContainer = document.getElementById('titleAngleExamples');
+
+          const sideSpecs = [
+            { title: 'Equilátero', sub: '3 lados iguais', medidasLados: [5, 5, 5], ticks: [true, true, true] },
+            { title: 'Isósceles', sub: '2 lados iguais', medidasLados: [7, 7, 4], ticks: [true, true, false] },
+            { title: 'Escaleno', sub: '3 lados diferentes', medidasLados: [4, 7, 9], ticks: [false, false, false] }
+          ];
+
+          const angleSpecs = [
+            { title: 'Acutângulo', sub: '3 ângulos < 90°', medidasAngulos: [70, 60, 50] },
+            { title: 'Retângulo', sub: '1 ângulo = 90°', medidasAngulos: [90, 52, 38], markRight: true },
+            { title: 'Obtusângulo', sub: '1 ângulo > 90°', medidasAngulos: [122, 33, 25], markObtuse: true }
+          ];
+
+          sideSpecs.forEach((s) => {
+            const card = document.createElement('div');
+            card.className = 'mini-tri-item';
+            card.appendChild(createMiniTriangleSvg(s));
+            const st = document.createElement('strong');
+            st.textContent = s.title;
+            const sp = document.createElement('span');
+            sp.textContent = s.sub;
+            card.append(st, sp);
+            sideContainer.appendChild(card);
+          });
+
+          angleSpecs.forEach((a) => {
+            const card = document.createElement('div');
+            card.className = 'mini-tri-item';
+            card.appendChild(createMiniTriangleSvg(a));
+            const st = document.createElement('strong');
+            st.textContent = a.title;
+            const sp = document.createElement('span');
+            sp.textContent = a.sub;
+            card.append(st, sp);
+            angleContainer.appendChild(card);
+          });
+        }
+
+        /* =========================================================
+           4. ÁUDIO SINTETIZADO SUAVE (WEB AUDIO API)
+           ========================================================= */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function playTone(freqs, duration = 0.14, type = 'sine', gainVal = 0.08) {
+          if (!soundEnabled) return;
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const now = audioCtx.currentTime;
+            freqs.forEach((freq, i) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = type;
+              osc.frequency.setValueAtTime(freq, now + i * 0.075);
+              gain.gain.setValueAtTime(0.0001, now + i * 0.075);
+              gain.gain.exponentialRampToValueAtTime(gainVal, now + i * 0.075 + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.075 + duration);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + i * 0.075);
+              osc.stop(now + i * 0.075 + duration + 0.02);
+            });
+          } catch (_) {
+            // Silencioso caso o navegador bloqueie áudio
+          }
+        }
+
+        function sfxCorrect() {
+          playTone([523.25, 659.25, 783.99], 0.16, 'triangle', 0.075);
+        }
+
+        function sfxWrong() {
+          playTone([260, 210], 0.16, 'sine', 0.07);
+        }
+
+        function sfxFinish() {
+          playTone([523.25, 659.25, 783.99, 1046.5], 0.2, 'triangle', 0.08);
+        }
+
+        /* =========================================================
+           5. ESTADO E LÓGICA DO JOGO
+           ========================================================= */
+        const MAX_LIVES = 4;
+        const STORAGE_RECORD_KEY = 'triangulolab_best_score_v1';
+        const STORAGE_THEME_KEY = 'triangulolab_theme_v1';
+
+        const state = {
+          screen: 'TITLE', // 'TITLE' | 'PLAYING' | 'SUMMARY'
+          roundIndex: 0,
+          score: 0,
+          streak: 0,
+          bestStreak: 0,
+          lives: MAX_LIVES,
+          showMeasures: true,
+          usedVisualMode: false,
+          phase: 'ANSWERING', // 'ANSWERING' | 'WRONG_WAIT' | 'RESOLVED'
+          eliminatedIndices: new Set(),
+          attemptsThisRound: 0,
+          history: []
+        };
+
+        // Referências de DOM
+        const dom = {
+          screenTitle: document.getElementById('screenTitle'),
+          screenPlay: document.getElementById('screenPlay'),
+          screenSummary: document.getElementById('screenSummary'),
+          hudBar: document.getElementById('hudBar'),
+          hudRound: document.getElementById('hudRound'),
+          hudLevel: document.getElementById('hudLevel'),
+          hudScore: document.getElementById('hudScore'),
+          hudStreak: document.getElementById('hudStreak'),
+          hudHearts: document.getElementById('hudHearts'),
+          hudLivesText: document.getElementById('hudLivesText'),
+          progressFill: document.getElementById('progressFill'),
+          recordMeta: document.getElementById('recordMeta'),
+
+          stageModeLabel: document.getElementById('stageModeLabel'),
+          stageLevelDesc: document.getElementById('stageLevelDesc'),
+          toggleMeasuresBtn: document.getElementById('toggleMeasuresBtn'),
+          toggleMeasuresText: document.getElementById('toggleMeasuresText'),
+          triangleSvg: document.getElementById('triangleSvg'),
+          stageHintStatus: document.getElementById('stageHintStatus'),
+          visualBonusNote: document.getElementById('visualBonusNote'),
+
+          questionKicker: document.getElementById('questionKicker'),
+          questionTitle: document.getElementById('questionTitle'),
+          optionsContainer: document.getElementById('optionsContainer'),
+          feedbackCard: document.getElementById('feedbackCard'),
+          feedbackHead: document.getElementById('feedbackHead'),
+          feedbackBody: document.getElementById('feedbackBody'),
+          hintBox: document.getElementById('hintBox'),
+          feedbackActions: document.getElementById('feedbackActions'),
+
+          summaryKicker: document.getElementById('summaryKicker'),
+          summaryHeading: document.getElementById('summaryHeading'),
+          summarySubtitle: document.getElementById('summarySubtitle'),
+          sumScore: document.getElementById('sumScore'),
+          sumAccuracy: document.getElementById('sumAccuracy'),
+          sumStreak: document.getElementById('sumStreak'),
+          sumRecord: document.getElementById('sumRecord'),
+          sumSidesStat: document.getElementById('sumSidesStat'),
+          sumSidesBar: document.getElementById('sumSidesBar'),
+          sumSidesNote: document.getElementById('sumSidesNote'),
+          sumAnglesStat: document.getElementById('sumAnglesStat'),
+          sumAnglesBar: document.getElementById('sumAnglesBar'),
+          sumAnglesNote: document.getElementById('sumAnglesNote'),
+          summaryTableBody: document.getElementById('summaryTableBody'),
+
+          guideModal: document.getElementById('guideModal'),
+          themeLabel: document.getElementById('themeLabel'),
+          themeIconLight: document.getElementById('themeIconLight'),
+          themeIconDark: document.getElementById('themeIconDark'),
+          soundBtn: document.getElementById('soundBtn'),
+          soundIconOn: document.getElementById('soundIconOn'),
+          soundIconOff: document.getElementById('soundIconOff'),
+          soundLabel: document.getElementById('soundLabel')
+        };
+
+        function getBestRecord() {
+          try {
+            return Number(localStorage.getItem(STORAGE_RECORD_KEY)) || 0;
+          } catch (_) {
+            return 0;
+          }
+        }
+
+        function saveBestRecord(score) {
+          const prev = getBestRecord();
+          if (score > prev) {
+            try {
+              localStorage.setItem(STORAGE_RECORD_KEY, String(score));
+            } catch (_) {}
+            return score;
+          }
+          return prev;
+        }
+
+        function updateTitleRecord() {
+          const best = getBestRecord();
+          if (best > 0) {
+            dom.recordMeta.classList.remove('hidden');
+            dom.recordMeta.innerHTML = `<span aria-hidden="true">·</span> Recorde pessoal: <strong class="tabular" style="color: var(--text-primary)">${best} pts</strong>`;
+          }
+        }
+
+        function showScreen(name) {
+          state.screen = name;
+          dom.screenTitle.classList.toggle('hidden', name !== 'TITLE');
+          dom.screenPlay.classList.toggle('hidden', name !== 'PLAYING');
+          dom.screenSummary.classList.toggle('hidden', name !== 'SUMMARY');
+          dom.hudBar.classList.toggle('hidden', name !== 'PLAYING');
+
+          if (name === 'TITLE') {
+            dom.progressFill.style.transform = 'scaleX(0)';
+            updateTitleRecord();
+          } else if (name === 'SUMMARY') {
+            dom.progressFill.style.transform = 'scaleX(1)';
+          }
+        }
+
+        function levelLabel(nivel) {
+          if (nivel === 1) return 'Nível 1: Fundamentos';
+          if (nivel === 2) return 'Nível 2: Rotação e precisão';
+          return 'Nível 3: Desafio visual';
+        }
+
+        function renderHud() {
+          const rodada = RODADAS[state.roundIndex];
+          dom.hudRound.textContent = `${state.roundIndex + 1}/${RODADAS.length}`;
+          dom.hudLevel.textContent = String(rodada.nivel);
+          dom.hudScore.textContent = String(state.score);
+          dom.hudStreak.textContent = String(state.streak);
+          dom.hudLivesText.textContent = `${state.lives}/${MAX_LIVES}`;
+
+          dom.hudHearts.innerHTML = '';
+          for (let i = 0; i < MAX_LIVES; i++) {
+            const alive = i < state.lives;
+            const heart = el('svg', {
+              class: `heart-icon ${alive ? 'alive' : 'lost'}`,
+              viewBox: '0 0 24 24',
+              fill: alive ? 'currentColor' : 'none',
+              stroke: 'currentColor',
+              'stroke-width': '2'
+            });
+            heart.appendChild(
+              el('path', {
+                d: 'M12 20.5s-7.5-4.8-9.2-9.2C1.6 8.2 3.5 5 6.8 5c2 0 3.6 1.1 5.2 2.9C13.6 6.1 15.2 5 17.2 5c3.3 0 5.2 3.2 4 6.3-1.7 4.4-9.2 9.2-9.2 9.2z'
+              })
+            );
+            dom.hudHearts.appendChild(heart);
+          }
+
+          const progress = state.phase === 'RESOLVED'
+            ? (state.roundIndex + 1) / RODADAS.length
+            : state.roundIndex / RODADAS.length;
+          dom.progressFill.style.transform = `scaleX(${progress})`;
+        }
+
+        function updateMeasureToggleUI() {
+          const rodada = RODADAS[state.roundIndex];
+          const allowToggle = rodada.nivel >= 2;
+          dom.toggleMeasuresBtn.classList.toggle('hidden', !allowToggle);
+
+          if (allowToggle) {
+            const isVisual = !state.showMeasures;
+            dom.toggleMeasuresBtn.classList.toggle('visual-active', isVisual);
+            dom.toggleMeasuresBtn.setAttribute('aria-pressed', String(isVisual));
+            dom.toggleMeasuresText.textContent = isVisual ? 'Ver medidas' : 'Modo desafio visual';
+            dom.stageHintStatus.textContent = isVisual
+              ? 'Modo desafio visual ativo: observe as proporções sem números.'
+              : 'Medidas visíveis: confira lados ou ângulos desenhados em escala.';
+            dom.visualBonusNote.textContent =
+              isVisual && state.phase === 'ANSWERING' ? '+30 pts bônus visual' : '';
+          } else {
+            dom.stageHintStatus.textContent = 'Nível 1: medidas visíveis para fixar os conceitos.';
+            dom.visualBonusNote.textContent = '';
+          }
+        }
+
+        function renderOptions(selectedIndex = null, showCorrectIndex = null) {
+          const rodada = RODADAS[state.roundIndex];
+          dom.optionsContainer.innerHTML = '';
+
+          rodada.opcoes.forEach((opcao, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'option-btn';
+
+            const isEliminated = state.eliminatedIndices.has(idx);
+            const isCorrectReveal = showCorrectIndex === idx;
+            const isSelectedWrong = selectedIndex === idx && idx !== rodada.respostaCorreta;
+
+            let stateText = '';
+            if (isCorrectReveal) {
+              btn.classList.add('state-correct');
+              stateText = '✓ Correto';
+            } else if (isSelectedWrong) {
+              btn.classList.add('state-wrong');
+              stateText = '✕ Incorreto';
+            } else if (isEliminated) {
+              btn.classList.add('state-eliminated');
+              stateText = 'Já tentada';
+            } else if (state.phase === 'RESOLVED') {
+              btn.classList.add('state-dimmed');
+            }
+
+            if (state.phase !== 'ANSWERING' || isEliminated) {
+              btn.disabled = true;
+            }
+
+            const left = document.createElement('span');
+            left.className = 'option-left';
+
+            const keyCap = document.createElement('span');
+            keyCap.className = 'option-key tabular';
+            keyCap.textContent = String(idx + 1);
+
+            const label = document.createElement('span');
+            label.className = 'option-label';
+            label.textContent = opcao;
+
+            left.append(keyCap, label);
+            btn.appendChild(left);
+
+            if (stateText) {
+              const st = document.createElement('span');
+              st.className = 'option-state';
+              st.textContent = stateText;
+              btn.appendChild(st);
+            }
+
+            btn.addEventListener('click', () => handleAnswer(idx));
+            dom.optionsContainer.appendChild(btn);
+          });
+        }
+
+        function loadRound(index) {
+          state.roundIndex = index;
+          const rodada = RODADAS[index];
+          state.phase = 'ANSWERING';
+          state.eliminatedIndices = new Set();
+          state.attemptsThisRound = 0;
+
+          // Nível 3 começa automaticamente em Modo Desafio Visual!
+          state.showMeasures = rodada.nivel < 3;
+          state.usedVisualMode = !state.showMeasures;
+
+          const modeText =
+            rodada.modoClassificacao === 'lados' ? 'Quanto aos lados' : 'Quanto aos ângulos';
+          dom.stageModeLabel.textContent = modeText;
+          dom.stageLevelDesc.textContent = levelLabel(rodada.nivel);
+          dom.questionKicker.textContent = `Rodada ${index + 1} de ${RODADAS.length} · ${modeText}`;
+          dom.questionTitle.textContent = rodada.enunciado;
+
+          dom.feedbackCard.classList.add('hidden');
+          dom.feedbackCard.classList.remove('is-ok', 'is-err', 'is-reveal');
+
+          renderHud();
+          updateMeasureToggleUI();
+          renderTriangleStage(dom.triangleSvg, rodada, state.showMeasures);
+          renderOptions();
+        }
+
+        function explainCorrectAnswer(rodada) {
+          const correta = rodada.opcoes[rodada.respostaCorreta];
+          if (rodada.modoClassificacao === 'lados') {
+            const [a, b, c] = rodada.medidasLados;
+            if (correta === 'Equilátero') {
+              return `Correto! Os três lados possuem a mesma medida (${a} cm, ${b} cm e ${c} cm), definindo um triângulo equilátero.`;
+            }
+            if (correta === 'Isósceles') {
+              return `Correto! As medidas ${a} cm, ${b} cm e ${c} cm mostram exatamente dois lados iguais e um diferente: triângulo isósceles.`;
+            }
+            return `Correto! Os três lados medem ${a} cm, ${b} cm e ${c} cm — todos diferentes entre si, o que caracteriza um triângulo escaleno.`;
+          } else {
+            const [a1, a2, a3] = rodada.medidasAngulos;
+            if (correta === 'Retângulo') {
+              return `Correto! O triângulo tem um ângulo interno exatamente igual a 90° (${a1}°, ${a2}° e ${a3}°, somando 180°): triângulo retângulo.`;
+            }
+            if (correta === 'Obtusângulo') {
+              const maxA = Math.max(a1, a2, a3);
+              return `Correto! Há um ângulo interno maior que 90° (${maxA}°; soma ${a1}° + ${a2}° + ${a3}° = 180°), definindo um triângulo obtusângulo.`;
+            }
+            return `Correto! Todos os três ângulos (${a1}°, ${a2}° e ${a3}°) são menores que 90° e somam 180°: triângulo acutângulo.`;
+          }
+        }
+
+        function handleAnswer(choiceIndex) {
+          if (state.phase !== 'ANSWERING') return;
+          if (state.eliminatedIndices.has(choiceIndex)) return;
+
+          const rodada = RODADAS[state.roundIndex];
+          state.attemptsThisRound += 1;
+
+          if (choiceIndex === rodada.respostaCorreta) {
+            sfxCorrect();
+            state.phase = 'RESOLVED';
+
+            const firstTry = state.attemptsThisRound === 1;
+            const basePts = rodada.nivel === 1 ? 100 : rodada.nivel === 2 ? 150 : 200;
+            let earned = firstTry ? basePts : Math.round(basePts * 0.5);
+            let streakBonus = 0;
+            let visualBonus = 0;
+
+            if (firstTry) {
+              state.streak += 1;
+              if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+              streakBonus = (state.streak - 1) * 25;
+              earned += streakBonus;
+            } else {
+              state.streak = 0;
+            }
+
+            if (!state.showMeasures && rodada.nivel >= 2) {
+              visualBonus = 30;
+              earned += visualBonus;
+            }
+
+            state.score += earned;
+            state.history.push({
+              rodada,
+              status: firstTry ? 'first' : 'retry',
+              earned
+            });
+
+            // Revela as medidas após acertar para consolidar o aprendizado visual
+            state.showMeasures = true;
+            renderTriangleStage(dom.triangleSvg, rodada, true);
+            updateMeasureToggleUI();
+            renderHud();
+            renderOptions(null, rodada.respostaCorreta);
+
+            // Monta o cartão de feedback positivo
+            const bonusParts = [`+${firstTry ? basePts : Math.round(basePts * 0.5)} base`];
+            if (streakBonus > 0) bonusParts.push(`+${streakBonus} sequência`);
+            if (visualBonus > 0) bonusParts.push(`+${visualBonus} visual`);
+
+            dom.feedbackCard.className = 'feedback-card is-ok';
+            dom.feedbackHead.className = 'feedback-head ok-text';
+            dom.feedbackHead.innerHTML = `<span>✓ Resposta correta!</span><span class="tabular">+${earned} pts (${bonusParts.join(' · ')})</span>`;
+            dom.feedbackBody.textContent = explainCorrectAnswer(rodada);
+            dom.hintBox.classList.add('hidden');
+            dom.feedbackActions.innerHTML = '';
+
+            const isLast = state.roundIndex === RODADAS.length - 1;
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'btn-primary';
+            nextBtn.innerHTML = `<span>${isLast ? 'Ver resumo final' : 'Próxima rodada'}</span><span class="tabular" style="font-size:0.82rem;opacity:0.85">Enter</span>`;
+            nextBtn.addEventListener('click', advanceRound);
+            dom.feedbackActions.appendChild(nextBtn);
+          } else {
+            // Resposta incorreta: feedback educativo específico + dica
+            sfxWrong();
+            state.lives = Math.max(0, state.lives - 1);
+            state.streak = 0;
+            state.eliminatedIndices.add(choiceIndex);
+
+            // Ao errar no modo desafio visual, revela medidas para ajudar o aluno a enxergar a regra
+            if (!state.showMeasures) {
+              state.showMeasures = true;
+              renderTriangleStage(dom.triangleSvg, rodada, true);
+              updateMeasureToggleUI();
+            }
+
+            const specificFeedback =
+              (rodada.feedbackErro && rodada.feedbackErro[choiceIndex]) ||
+              'Revise as medidas exibidas na figura e compare com as definições de classificação.';
+
+            if (state.lives === 0) {
+              // Fim das vidas: mostra explicação, revela resposta e encerra a partida
+              state.phase = 'RESOLVED';
+              state.history.push({
+                rodada,
+                status: 'missed',
+                earned: 0
+              });
+              renderHud();
+              renderOptions(choiceIndex, rodada.respostaCorreta);
+
+              dom.feedbackCard.className = 'feedback-card is-err';
+              dom.feedbackHead.className = 'feedback-head err-text';
+              dom.feedbackHead.innerHTML = `<span>✕ Sem vidas restantes</span><span class="tabular">Resposta: ${rodada.opcoes[rodada.respostaCorreta]}</span>`;
+              dom.feedbackBody.textContent = `${specificFeedback} ${explainCorrectAnswer(rodada)}`;
+              dom.hintBox.classList.remove('hidden');
+              dom.hintBox.innerHTML = `<strong>Dica para lembrar:</strong> ${rodada.dica}`;
+              dom.feedbackActions.innerHTML = '';
+
+              const endBtn = document.createElement('button');
+              endBtn.type = 'button';
+              endBtn.className = 'btn-primary';
+              endBtn.innerHTML = `<span>Ver resumo final</span><span class="tabular" style="font-size:0.82rem;opacity:0.85">Enter</span>`;
+              endBtn.addEventListener('click', finishGame);
+              dom.feedbackActions.appendChild(endBtn);
+            } else {
+              // Ainda tem vidas: permite tentar novamente ou revelar e avançar
+              state.phase = 'WRONG_WAIT';
+              renderHud();
+              renderOptions(choiceIndex, null);
+
+              dom.feedbackCard.className = 'feedback-card is-err';
+              dom.feedbackHead.className = 'feedback-head err-text';
+              dom.feedbackHead.innerHTML = `<span>✕ Quase lá — revise a figura</span><span class="tabular">Restam ${state.lives} ${state.lives === 1 ? 'vida' : 'vidas'}</span>`;
+              dom.feedbackBody.textContent = specificFeedback;
+              dom.hintBox.classList.remove('hidden');
+              dom.hintBox.innerHTML = `<strong>Dica:</strong> ${rodada.dica}`;
+              dom.feedbackActions.innerHTML = '';
+
+              const retryBtn = document.createElement('button');
+              retryBtn.type = 'button';
+              retryBtn.className = 'btn-primary';
+              retryBtn.innerHTML = `<span>Tentar novamente</span><span class="tabular" style="font-size:0.82rem;opacity:0.85">Enter</span>`;
+              retryBtn.addEventListener('click', retryCurrentRound);
+
+              const revealBtn = document.createElement('button');
+              revealBtn.type = 'button';
+              revealBtn.className = 'btn-secondary';
+              revealBtn.textContent = 'Revelar resposta e avançar';
+              revealBtn.addEventListener('click', revealAndSkipRound);
+
+              dom.feedbackActions.append(retryBtn, revealBtn);
+            }
+          }
+        }
+
+        function retryCurrentRound() {
+          if (state.phase !== 'WRONG_WAIT') return;
+          state.phase = 'ANSWERING';
+          renderOptions();
+          // Mantém a dica visível como apoio enquanto tenta novamente
+          dom.feedbackCard.className = 'feedback-card is-reveal';
+          dom.feedbackHead.className = 'feedback-head warn-text';
+          dom.feedbackHead.innerHTML = `<span>Nova tentativa</span><span>Escolha outra alternativa (1–4)</span>`;
+          dom.feedbackActions.innerHTML = '';
+        }
+
+        function revealAndSkipRound() {
+          if (state.phase !== 'WRONG_WAIT') return;
+          const rodada = RODADAS[state.roundIndex];
+          state.phase = 'RESOLVED';
+          state.history.push({
+            rodada,
+            status: 'missed',
+            earned: 0
+          });
+          renderHud();
+          renderOptions(null, rodada.respostaCorreta);
+
+          dom.feedbackCard.className = 'feedback-card is-reveal';
+          dom.feedbackHead.className = 'feedback-head warn-text';
+          dom.feedbackHead.innerHTML = `<span>Resposta revelada: ${rodada.opcoes[rodada.respostaCorreta]}</span><span class="tabular">+0 pts</span>`;
+          dom.feedbackBody.textContent = explainCorrectAnswer(rodada);
+          dom.feedbackActions.innerHTML = '';
+
+          const isLast = state.roundIndex === RODADAS.length - 1;
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'btn-primary';
+          nextBtn.innerHTML = `<span>${isLast ? 'Ver resumo final' : 'Próxima rodada'}</span><span class="tabular" style="font-size:0.82rem;opacity:0.85">Enter</span>`;
+          nextBtn.addEventListener('click', advanceRound);
+          dom.feedbackActions.appendChild(nextBtn);
+        }
+
+        function advanceRound() {
+          if (state.roundIndex + 1 < RODADAS.length && state.lives > 0) {
+            loadRound(state.roundIndex + 1);
+          } else {
+            finishGame();
+          }
+        }
+
+        function startGame() {
+          state.roundIndex = 0;
+          state.score = 0;
+          state.streak = 0;
+          state.bestStreak = 0;
+          state.lives = MAX_LIVES;
+          state.history = [];
+          showScreen('PLAYING');
+          loadRound(0);
+        }
+
+        function formatStatusDiagnosis(hits, total, tipo) {
+          if (total === 0) return { cls: 'mid', text: 'Nenhuma rodada respondida nesta categoria.' };
+          const pct = Math.round((hits / total) * 100);
+          if (pct >= 80) {
+            return {
+              cls: 'strong',
+              text:
+                tipo === 'lados'
+                  ? 'Excelente domínio! Você distingue com segurança triângulos equiláteros, isósceles e escalenos.'
+                  : 'Excelente domínio! Você identifica rapidamente ângulos agudos, retos (90°) e obtusos (> 90°).'
+            };
+          }
+          if (pct >= 50) {
+            return {
+              cls: 'mid',
+              text:
+                tipo === 'lados'
+                  ? 'Bom progresso! Vale prestar atenção redobrada quando o triângulo está girado para não confundir isósceles com escaleno.'
+                  : 'Bom progresso! Pratique reconhecer o ângulo reto de 90° mesmo quando o triângulo não está apoiado na horizontal.'
+            };
+          }
+          return {
+            cls: 'low',
+            text:
+              tipo === 'lados'
+                ? 'Vale revisar no Guia Rápido: compare sempre quantos lados têm medidas iguais (3 = equilátero, 2 = isósceles, 0 = escaleno).'
+                : 'Vale revisar no Guia Rápido: foque sempre no maior ângulo interno (< 90° acutângulo, = 90° retângulo, > 90° obtusângulo).'
+          };
+        }
+
+        function finishGame() {
+          sfxFinish();
+          const record = saveBestRecord(state.score);
+
+          const totalPlayed = state.history.length;
+          const totalHits = state.history.filter((h) => h.status === 'first' || h.status === 'retry').length;
+          const firstTryHits = state.history.filter((h) => h.status === 'first').length;
+
+          const sideEntries = state.history.filter((h) => h.rodada.modoClassificacao === 'lados');
+          const angleEntries = state.history.filter((h) => h.rodada.modoClassificacao === 'angulos');
+          const sideHits = sideEntries.filter((h) => h.status !== 'missed').length;
+          const angleHits = angleEntries.filter((h) => h.status !== 'missed').length;
+
+          const sideTotal = RODADAS.filter((r) => r.modoClassificacao === 'lados').length;
+          const angleTotal = RODADAS.filter((r) => r.modoClassificacao === 'angulos').length;
+
+          const sidePct = Math.round((sideHits / sideTotal) * 100);
+          const anglePct = Math.round((angleHits / angleTotal) * 100);
+
+          const completedAll = state.lives > 0 && totalPlayed === RODADAS.length;
+          dom.summaryKicker.textContent = completedAll
+            ? 'Partida concluída · 10 rodadas'
+            : `Partida encerrada na rodada ${totalPlayed} de ${RODADAS.length}`;
+
+          if (completedAll && firstTryHits >= 8) {
+            dom.summaryHeading.textContent = 'Ótimo olho geométrico!';
+            dom.summarySubtitle.textContent = `Você acertou ${totalHits} de ${RODADAS.length} triângulos (${firstTryHits} de primeira) e terminou com ${state.lives} ${state.lives === 1 ? 'vida restante' : 'vidas restantes'}.`;
+          } else if (totalHits >= 6) {
+            dom.summaryHeading.textContent = 'Bom desempenho na classificação!';
+            dom.summarySubtitle.textContent = `Você concluiu com ${totalHits} acertos em ${RODADAS.length} rodadas. Confira abaixo em qual critério você se saiu melhor.`;
+          } else {
+            dom.summaryHeading.textContent = 'Continue praticando!';
+            dom.summarySubtitle.textContent = `Cada tentativa ajuda a fixar as regras de lados e ângulos. Revise a tabela abaixo e jogue mais uma rodada para superar seu resultado.`;
+          }
+
+          dom.sumScore.textContent = `${state.score} pts`;
+          dom.sumAccuracy.textContent = `${totalHits}/${RODADAS.length}`;
+          dom.sumStreak.textContent = String(state.bestStreak);
+          dom.sumRecord.textContent = `${record} pts`;
+
+          const sideDiag = formatStatusDiagnosis(sideHits, sideTotal, 'lados');
+          dom.sumSidesStat.textContent = `${sideHits}/${sideTotal} (${sidePct}%)`;
+          dom.sumSidesBar.style.width = `${sidePct}%`;
+          dom.sumSidesBar.className = `breakdown-bar-fill ${sideDiag.cls}`;
+          dom.sumSidesNote.textContent = sideDiag.text;
+
+          const angleDiag = formatStatusDiagnosis(angleHits, angleTotal, 'angulos');
+          dom.sumAnglesStat.textContent = `${angleHits}/${angleTotal} (${anglePct}%)`;
+          dom.sumAnglesBar.style.width = `${anglePct}%`;
+          dom.sumAnglesBar.className = `breakdown-bar-fill ${angleDiag.cls}`;
+          dom.sumAnglesNote.textContent = angleDiag.text;
+
+          // Tabela rodada a rodada
+          dom.summaryTableBody.innerHTML = '';
+          RODADAS.forEach((r, idx) => {
+            const entry = state.history[idx];
+            const tr = document.createElement('tr');
+            const criterio = r.modoClassificacao === 'lados' ? 'Lados' : 'Ângulos';
+            const medidas =
+              r.modoClassificacao === 'lados'
+                ? r.medidasLados.map((n) => `${n} cm`).join(' · ')
+                : r.medidasAngulos.map((n) => `${n}°`).join(' · ');
+            const correta = r.opcoes[r.respostaCorreta];
+
+            let statusHtml = '<span style="color:var(--text-muted)">Não jogada</span>';
+            if (entry) {
+              if (entry.status === 'first') {
+                statusHtml = `<span class="status-ok">✓ De primeira (+${entry.earned})</span>`;
+              } else if (entry.status === 'retry') {
+                statusHtml = `<span class="status-warn">✓ Após dica (+${entry.earned})</span>`;
+              } else {
+                statusHtml = `<span class="status-err">✕ Revisar</span>`;
+              }
+            }
+
+            tr.innerHTML = `
+              <td class="tabular">${r.id}</td>
+              <td>${criterio} (Nível ${r.nivel})</td>
+              <td class="tabular">${medidas}</td>
+              <td><strong>${correta}</strong></td>
+              <td>${statusHtml}</td>
+            `;
+            dom.summaryTableBody.appendChild(tr);
+          });
+
+          showScreen('SUMMARY');
+        }
+
+        /* =========================================================
+           6. CONTROLES, TEMA, ATALHOS E EXPORTAÇÃO OFFLINE
+           ========================================================= */
+        function applyTheme(isDark) {
+          document.documentElement.classList.toggle('dark', isDark);
+          dom.themeLabel.textContent = isDark ? 'Claro' : 'Escuro';
+          dom.themeIconLight.classList.toggle('hidden', !isDark);
+          dom.themeIconDark.classList.toggle('hidden', isDark);
+          try {
+            localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
+          } catch (_) {}
+        }
+
+        function initTheme() {
+          let saved = 'dark';
+          try {
+            saved = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
+          } catch (_) {}
+          applyTheme(saved !== 'light');
+        }
+
+        function toggleMeasures() {
+          if (state.screen !== 'PLAYING') return;
+          const rodada = RODADAS[state.roundIndex];
+          if (rodada.nivel < 2) return;
+          state.showMeasures = !state.showMeasures;
+          renderTriangleStage(dom.triangleSvg, rodada, state.showMeasures);
+          updateMeasureToggleUI();
+        }
+
+        function openGuide() {
+          dom.guideModal.classList.remove('hidden');
+          document.getElementById('closeGuideBtn').focus();
+        }
+
+        function closeGuide() {
+          dom.guideModal.classList.add('hidden');
+        }
+
+        function downloadStandaloneHtml() {
+          const clone = document.documentElement.cloneNode(true);
+          // Remove eventuais scripts injetados pelo ambiente de desenvolvimento
+          clone.querySelectorAll('script[src], link[href*="@vite"]').forEach((n) => n.remove());
+          // Restaura estado inicial limpo do DOM para abertura offline sem duplicações
+          ['titleSideExamples', 'titleAngleExamples', 'optionsContainer', 'summaryTableBody', 'hudHearts'].forEach(
+            (id) => {
+              const node = clone.querySelector('#' + id);
+              if (node) node.innerHTML = '';
+            }
+          );
+          const svgClone = clone.querySelector('#triangleSvg');
+          if (svgClone) svgClone.innerHTML = '';
+          const titleSec = clone.querySelector('#screenTitle');
+          if (titleSec) titleSec.classList.remove('hidden');
+          ['screenPlay', 'screenSummary', 'hudBar', 'guideModal', 'feedbackCard'].forEach((id) => {
+            const node = clone.querySelector('#' + id);
+            if (node) node.classList.add('hidden');
+          });
+          const html = '<!doctype html>\n' + clone.outerHTML;
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'triangulolab-classificacao-triangulos.html';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        // Event Listeners
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('playAgainBtn').addEventListener('click', startGame);
+        document.getElementById('backToTitleBtn').addEventListener('click', () => showScreen('TITLE'));
+        document.getElementById('brandHomeBtn').addEventListener('click', (e) => {
+          e.preventDefault();
+          showScreen('TITLE');
+        });
+        document.getElementById('guideBtn').addEventListener('click', openGuide);
+        document.getElementById('openGuideFromTitleBtn').addEventListener('click', openGuide);
+        document.getElementById('closeGuideBtn').addEventListener('click', closeGuide);
+        dom.guideModal.addEventListener('click', (e) => {
+          if (e.target === dom.guideModal) closeGuide();
+        });
+
+        dom.toggleMeasuresBtn.addEventListener('click', toggleMeasures);
+
+        document.getElementById('themeBtn').addEventListener('click', () => {
+          applyTheme(!document.documentElement.classList.contains('dark'));
+        });
+
+        dom.soundBtn.addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          dom.soundBtn.setAttribute('aria-pressed', String(soundEnabled));
+          dom.soundIconOn.classList.toggle('hidden', !soundEnabled);
+          dom.soundIconOff.classList.toggle('hidden', soundEnabled);
+          dom.soundLabel.textContent = soundEnabled ? 'Som' : 'Mudo';
+        });
+
+        document.getElementById('downloadHtmlBtn').addEventListener('click', downloadStandaloneHtml);
+
+        // Atalhos de teclado (1-4 responder, Enter avançar, M alternar medidas, Esc fechar guia)
+        document.addEventListener('keydown', (e) => {
+          if (!dom.guideModal.classList.contains('hidden')) {
+            if (e.key === 'Escape') closeGuide();
+            return;
+          }
+
+          if (e.key === 'Enter') {
+            if (state.screen === 'TITLE') {
+              e.preventDefault();
+              startGame();
+            } else if (state.screen === 'SUMMARY') {
+              e.preventDefault();
+              startGame();
+            } else if (state.screen === 'PLAYING') {
+              if (state.phase === 'RESOLVED') {
+                e.preventDefault();
+                advanceRound();
+              } else if (state.phase === 'WRONG_WAIT') {
+                e.preventDefault();
+                retryCurrentRound();
+              }
+            }
+            return;
+          }
+
+          if (state.screen === 'PLAYING') {
+            if (['1', '2', '3', '4'].includes(e.key) && state.phase === 'ANSWERING') {
+              const idx = Number(e.key) - 1;
+              const rodada = RODADAS[state.roundIndex];
+              if (idx < rodada.opcoes.length) {
+                e.preventDefault();
+                handleAnswer(idx);
+              }
+            } else if (e.key.toLowerCase() === 'm') {
+              e.preventDefault();
+              toggleMeasures();
+            }
+          }
+        });
+
+        // Inicialização
+        initTheme();
+        populateTitleExamples();
+        showScreen('TITLE');
+      })();
+    </script>
+  </body>
+</html>
